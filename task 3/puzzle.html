@@ -1,0 +1,172 @@
+<html>
+    <head>
+        <title>Puzzle game</title>
+    </head>
+        <style>
+            body
+             {
+                  background-color: #0f172a;
+                  color: white;
+                  font-family: 'Poppins', sans-serif;
+                  display: flex;
+                  flex-direction: column;
+                  align-items: center;
+                  height: 100vh;
+                  margin: 0;
+                  padding-top: 30px;
+            }
+             h1
+              {
+                font-weight: 600;
+                margin-bottom: 10px;
+              }
+            #controls
+             {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                margin-bottom: 10px;
+             }
+             button 
+             {
+                background-color: #14b8a6; 
+                color: white;
+                border: none;
+                padding: 8px 14px;
+                border-radius: 6px;
+                font-size: 14px;
+                cursor: pointer;
+              }
+             button:hover 
+             {
+                 background-color: #0d9488;
+             }
+            #board
+             {
+                  width: 90vw;            
+                  max-width: 600px; 
+                  aspect-ratio: 1 / 1; 
+                  display: grid;
+                  grid-template-rows: 1fr 1fr 1fr;
+                  grid-template-columns: 1fr 1fr 1fr;
+                  gap:2px;
+                  border-radius: 12px;
+                  border: 2px solid black;
+                  overflow: hidden;
+             }
+            #board div
+             {
+                cursor: pointer;
+             }
+            #message
+             {
+                margin-top:10px;
+                margin-bottom: 20px;
+                font-weight:600;
+                color:green
+              }
+        </style>
+        <body>
+        <h1>IMAGE PUZZLE</h1>
+        <div id="controls">
+        <button id="shuffleBtn">Shuffle</button>
+        <button id="resetBtn">Reset</button>
+        </div>
+        <div id="board"></div>
+        <span style="margin-left:12px;margin-top:10px;">Moves: <span id="moveCount">0</span></span>
+        <div id="message"></div>
+  <script>
+    const board = document.getElementById("board");
+    let IMAGE_URL = 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=800&auto=format&fit=crop';
+   const SIZE = 3;
+    let firstTile = null;          
+    let moveCount = 0;             
+    const moveCountEl = document.getElementById('moveCount'); 
+function createTiles() {
+  board.innerHTML = "";  
+  moveCountEl.textContent = moveCount;
+  document.getElementById('message').textContent = '';
+  for (let i = 0; i < SIZE * SIZE; i++)
+   {
+      let cell = document.createElement("div");
+      cell.style.border = "1px solid gray";
+      cell.style.backgroundImage = `url(${IMAGE_URL})`;
+      cell.style.backgroundSize = "300% 300%";
+      let row = Math.floor(i / SIZE); 
+      let col = i % SIZE;             
+      cell.style.backgroundPosition = `${(col / (SIZE - 1)) * 100}% ${(row / (SIZE - 1)) * 100}%`;
+      cell.dataset.index = i;
+    cell.addEventListener("click", function() {
+      if (firstTile === null) 
+      {
+        firstTile = cell;
+        cell.style.outline = "3px solid white";
+      } 
+      else if (firstTile === cell)
+     {
+        cell.style.outline = "";
+        firstTile = null;
+    }
+   else
+    {
+    let tempNode = firstTile.nextSibling;
+    board.insertBefore(firstTile, cell);
+    board.insertBefore(cell, tempNode);
+    moveCount++;
+    moveCountEl.textContent = moveCount;
+    firstTile.style.outline = "";
+    firstTile = null; 
+    if (isSolved()) 
+    {
+       document.getElementById('message').textContent =
+       `🎉 You solved the puzzle in ${moveCount} moves!`;
+     }
+      else
+       {
+          document.getElementById('message').textContent = '';
+        }
+      }
+    });
+    board.appendChild(cell);
+  }
+}
+createTiles();
+let tiles = board.children;
+for (let i = 0; i < 50; i++)
+ {
+  let first = Math.floor(Math.random() * tiles.length);
+  let second = Math.floor(Math.random() * tiles.length);
+  board.insertBefore(tiles[first], tiles[second]);
+}
+document.getElementById("shuffleBtn").addEventListener("click", function() {
+  let tiles = board.children;
+  for (let i = 0; i < 50; i++)
+   {
+    let first = Math.floor(Math.random() * tiles.length);
+    let second = Math.floor(Math.random() * tiles.length);
+    board.insertBefore(tiles[first], tiles[second]);
+  }
+moveCount = 0;
+moveCountEl.textContent = moveCount;
+document.getElementById('message').textContent = '';
+});
+document.getElementById('resetBtn').addEventListener('click', function() {
+    createTiles(); 
+    moveCount=0;
+    document.getElementById('message').textContent = '';
+});
+function isSolved() 
+{
+  let tiles = board.children;
+  for (let i = 0; i < tiles.length; i++)
+   {
+    if (tiles[i].dataset.index != i)
+     {
+      return false;
+    }
+  }
+  return true;
+}
+        </script>
+    </body>
+</html>
